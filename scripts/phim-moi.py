@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Tạo thư mục phim mới từ khung của một phim đã xong: phim-moi.py <slug mẫu> <slug mới>"""
-import os, re, shutil, sys
+import json, os, re, shutil, sys
 from pathlib import Path
 
+KHUNG = Path(__file__).resolve().parent / 'khung'
 ROOT = Path(os.environ.get('PHIM_ROOT', '/Volumes/External/phim-youtube'))
 FILMS = ROOT / 'films'
 # thứ sinh ra khi làm phim cũ, không thuộc khung
@@ -40,6 +41,18 @@ def retarget(text, old, new, temp):
     return re.sub(r'youtube-tam-\d+', f'youtube-tam-{temp}', text)
 
 
+def old_scenes(src, dst):
+    # mix.py và cn.py của phim mẫu gọi thẳng tên cảnh cũ: để nguyên thì hỏng bước trộn hoặc có tiếng lạ
+    try:
+        scenes = json.loads((src / 'scenes.json').read_text())
+    except (OSError, ValueError):
+        return []
+    pre = sorted({s['bg'].split(':')[0] for s in scenes if ':' in (s.get('bg') or '')})
+    pat = re.compile('|'.join(f"'{re.escape(p)}[:']" for p in pre)) if pre else None
+    return [f'{n}:{i}: {l.strip()[:140]}' for n in ('mix.py', 'cn.py', 'lap.py') if pat and (dst / n).exists()
+            for i, l in enumerate((dst / n).read_text().split('\n'), 1) if pat.search(l)]
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -70,9 +83,16 @@ def main():
         p.write_text(text)
         left += [f'{p.name}:{i}: {l.strip()[:140]}' for i, l in enumerate(text.split('\n'), 1)
                  if re.search(rf'(?<![\w-]){re.escape(old)}(?![\w-])', l)]
+    # bản chuẩn: phim mẫu đời cũ thiếu bước chặn đoạn dựng hỏng, có bản không hiểu <<0.6
+    sleep = (dst / 'tam.py').exists()
+    for name in ('dung.sh', 'tiep.sh') + (() if sleep else ('parse.py',)):
+        shutil.copy2(KHUNG / name, dst / name)
     print(f'Đã tạo {dst}\nThư mục tạm khi đăng: .kenh-youtube-tam-{temp}')
     if left:
         print('Còn nhắc phim cũ, xem có phải sửa không:', *left, sep='\n  ')
+    refs = old_scenes(src, dst)
+    if refs:
+        print('Dòng gọi tên cảnh của phim cũ, phải thay bằng cảnh mới:', *refs, sep='\n  ')
     print('Sửa tay: goi.sh (T=, thẻ), mo-ta.py, thumb.mjs, mix.py, lap.py; rồi viết script1.txt, script2.txt')
 
 

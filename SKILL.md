@@ -43,10 +43,14 @@ Lịch sử từng phim và link nằm trong bộ nhớ dự án, tệp `youtube
 
 ## Quy trình
 
-### 1. Kiểm tra máy
+### 1. Kiểm tra máy và phim dở
 ```
 zsh $K/scripts/kiem-tra.sh
+python3 $K/scripts/trang-thai.py          # mọi phim chưa xong, dở ở bước nào, lệnh kế tiếp
 ```
+Khi người dùng nói "làm tiếp", "continue", "xong chưa", hoặc phiên vừa bị ngắt, bắt đầu từ `trang-thai.py`: nó đọc tệp thật
+trên ổ, đáng tin hơn ghi chú cũ. Làm nốt phim dở trước khi mở phim mới.
+
 Ổ External chưa cắm thì dừng và nhờ người dùng cắm. `~/lemo-opuscar/films` chỉ là liên kết tới ổ này: tạo lại nó thành
 thư mục thật sẽ làm phim nằm lạc trên ổ trong.
 
@@ -71,8 +75,9 @@ nhau hoặc chưa chắc thì nói luôn trong phim: đó là phần làm kênh 
 ```
 python3 $K/scripts/phim-moi.py <slug phim mẫu> <slug mới>
 ```
-Script chép khung, đổi đường dẫn, chọn số thư mục tạm kế tiếp, rồi in những dòng còn nhắc phim cũ. Sửa tay `goi.sh`
-(tiêu đề `T='…'` tối đa 100 ký tự, thẻ tags), `mo-ta.py`, `thumb.mjs`, `mix.py`.
+Script chép khung, đổi đường dẫn, thay `dung.sh`, `tiep.sh`, `parse.py` bằng bản chuẩn (có bước chặn lỗi), rồi in các dòng còn
+gọi tên cảnh cũ. Phải sửa hết các dòng đó. Sửa tay thêm `goi.sh` (tiêu đề `T='…'` tối đa 100 ký tự, thẻ tags), `mo-ta.py`,
+`thumb.mjs`.
 
 ### 4. Kịch bản
 Viết `script1.txt`, `script2.txt` theo `references/kich-ban.md`, rồi:
@@ -100,7 +105,8 @@ Whisper hay nhầm chữ đồng âm (tr/ch, s/x, gi/d/r, hỏi/ngã), số và 
 thì để lại trong `bad.json`, rồi chạy nền `zsh $F/khoa.sh zsh $F/<slug>/tiep.sh` (thu lại rồi trộn). Không còn câu nào thì
 `echo '[]' > bad.json` rồi chạy như trên. Sai hoài một chữ thì đổi chữ, đừng thu mãi.
 
-Trộn xong, kiểm tra: độ dài thật ≥ 8 phút, âm lượng khoảng −16 LUFS, rồi xem ảnh theo giọng thật:
+`tiep.sh` in độ dài và âm lượng thật, và báo lỗi nếu trộn hỏng. Thấy `CHUA DU 8 PHUT` thì viết thêm cảnh, đừng dựng. Đủ rồi thì
+xem ảnh theo giọng thật:
 ```
 zsh ../anhthu.sh $PWD r1
 ```
@@ -114,10 +120,10 @@ Thấy dòng `LOI` thì sửa trước khi dựng.
 
 ### 9. Kiểm tra thành phẩm
 ```
-cat frames.txt; ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 <slug>.mp4
-ffmpeg -hide_banner -i <slug>.mp4 -af ebur128 -f null - 2>&1 | grep "I:" | tail -1
+python3 $K/scripts/kiem-phim.py <slug>
 ```
-Số khung hình phải bằng `frames.txt`. Xem `tong.jpg` để chắc không có cảnh trống hay chữ bị che. Đọc lại mô tả và phụ đề.
+Lệnh này soi số khung hình, độ dài, âm lượng, phụ đề, tiêu đề, mô tả và gói đăng. Còn dòng `HỎNG` thì chưa đăng. Nó không nhìn
+được hình, nên vẫn mở `tong.jpg` và ảnh bìa bằng Read để tìm cảnh trống, chữ bị che, và đọc lại mô tả.
 
 ### 10. Đăng
 Theo `references/dang-youtube.md`. Sau khi công khai, kiểm chứng từ bên ngoài:
