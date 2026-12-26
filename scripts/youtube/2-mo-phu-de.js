@@ -1,0 +1,1 @@
+async () => {const z=ms=>new Promise(r=>setTimeout(r,ms));await z(6000);document.querySelector('#next-button').click();await z(2500);document.querySelector('#subtitles-button').click();for(let i=0;i<15&&!document.querySelector('#choose-upload-file');i++)await z(1000);await z(1000);document.querySelector('#choose-upload-file').click();await z(2500);return true}

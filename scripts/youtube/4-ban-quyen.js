@@ -1,0 +1,1 @@
+async () => {const z=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<100;i++){const t=document.querySelector('ytcp-uploads-dialog').innerText;if(/No issues found|Không phát hiện/.test(t))return {ok:true};await z(1000)}return {ok:false,t:document.querySelector('ytcp-uploads-dialog').innerText.slice(-300)}}

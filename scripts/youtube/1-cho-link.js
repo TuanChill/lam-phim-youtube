@@ -1,0 +1,1 @@
+async () => {const z=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<90;i++){const a=[...document.querySelectorAll('ytcp-uploads-dialog a')].map(a=>a.href).find(h=>/youtu\.be|\/shorts\/|watch\?v=/.test(h));if(a&&document.querySelector('#title-textarea'))return {a};await z(1000)}return {t:document.querySelector('ytcp-uploads-dialog')?.innerText.slice(0,500)}}
